@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   Education,
   Experience,
@@ -8,19 +8,47 @@ import type {
   ResumeData,
 } from "@/types/resume";
 import { seedResume } from "@/types/resume";
+import {
+  clearResumeCache,
+  loadResumeCache,
+  saveResumeCache,
+} from "@/lib/resumeCache";
 
 /**
- * Ephemeral résumé state with typed, immutable updaters.
+ * Résumé state with typed, immutable updaters and a local browser cache.
  *
- * There is NO persistence layer — no localStorage / sessionStorage / cookies /
- * server. State resets to the seed on reload. Honors the "no store" requirement
- * and keeps the app stateless and private (data never leaves the browser).
+ * Data is kept in localStorage so the user can close the tab and come back to
+ * keep editing without re-filling the form. It is still a LOCAL cache, not a
+ * backend or account — data never leaves the browser, and there is no server
+ * storage of any kind.
+ *
+ * Hydration-safe: the initial render always uses the seed (matching the server
+ * render), then a mount effect swaps in the cached data if present. This avoids
+ * a server/client mismatch.
  *
  * The hook owns the repeatable-section logic (experiences, education, skills,
  * languages + nested bullets) so the form components stay presentational.
  */
 export function useResumeData(initial: ResumeData = seedResume) {
   const [data, setData] = useState<ResumeData>(initial);
+
+  // Load the cache AFTER mount (not during render) so SSR HTML and the first
+  // client render match — avoids hydration mismatches.
+  useEffect(() => {
+    const cached = loadResumeCache();
+    if (cached) setData(cached);
+  }, []);
+
+  // Persist on every change, but skip the very first run (the seed) so we
+  // don't overwrite a real cache with the seed before loading has settled.
+  const isFirstRun = useRef(true);
+  useEffect(() => {
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      return;
+    }
+    saveResumeCache(data);
+  }, [data]);
 
   /* ----------------------------- header ----------------------------- */
   const setHeader = useCallback((patch: Partial<ResumeData>) => {
@@ -149,8 +177,12 @@ export function useResumeData(initial: ResumeData = seedResume) {
   }, []);
 
   /* ----------------------------- reset ------------------------------ */
+  // `reset` restores the seed example (and the autosave effect persists it).
   const reset = useCallback(() => setData(seedResume), []);
+  // `clearAll` blanks everything AND wipes the local cache so a reload stays
+  // empty (otherwise the autosave would immediately rewrite the cache).
   const clearAll = useCallback(() => {
+    clearResumeCache();
     setData({
       name: "",
       title: "",

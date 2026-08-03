@@ -35,7 +35,7 @@ The résumé is a faithful reproduction of a reference template:
 
 ## State & privacy
 
-Résumé data lives only in ephemeral React state for the duration of the session. There is no backend, no database, and no persistence (`localStorage` / cookies / etc.). Reloading the page resets the data to the seed example. Your data never leaves your browser.
+Résumé data is cached locally in your browser (`localStorage`) so you can close the tab and come back to keep editing without re-filling the form. There is **no backend, no database, no account** — the cache lives only in your browser, and your data never leaves it. The "Limpar tudo" button wipes the cache too.
 
 ---
 

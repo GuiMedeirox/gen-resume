@@ -77,7 +77,7 @@ export const seedResume: ResumeData = {
   name: "MARINA ALVES CARDOSO",
   title: "Desenvolvedora Front-end",
   address: "Recife, PE",
-  phone: "+55 81 99876-5432",
+  phone: "+55 81 99999-9999",
   email: "marina.cardoso@email.com",
   summary:
     "Desenvolvedora front-end com 5 anos de experiência na construção de aplicações web com React e TypeScript. Foco em performance, acessibilidade e design systems, entregando interfaces robustas e experiências consistentes em produtos de alta escala.",

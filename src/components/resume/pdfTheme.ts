@@ -45,7 +45,7 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.accent,
     textAlign: "center",
-    marginTop: 2,
+    marginTop: 8,
   },
   contact: {
     flexDirection: "row",
